@@ -1,0 +1,25 @@
+### Auth API Requests
+
+### Sign Up
+POST http://localhost:3000/auth/signup
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john.doae@example.com",
+  "password": "securePassword123a"
+}
+
+### Sign In
+# @name signIn
+POST http://localhost:3000/auth/signin
+Content-Type: application/json
+
+{
+  "email": "john.doe@example.com",
+  "password": "securePassword123"
+}
+
+### Get Me
+GET http://localhost:3000/auth/me
+Authorization: Bearer {{signIn.response.body.data.accessToken}}
