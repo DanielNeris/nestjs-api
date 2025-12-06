@@ -1,25 +1,191 @@
-### Auth API Requests
+### ============================================
+### INTERNAL BANKING API - TEST REQUESTS
+### ============================================
+### 
+### Instructions:
+### 1. Start the API: npm run dev (or docker compose up)
+### 2. Execute requests in order (accounts must be created before transfers)
+### 3. Replace account IDs in transfer requests with actual IDs from account creation responses
+### 4. Use unique idempotency-key values for each new transfer operation
+### ============================================
 
-### Sign Up
-POST http://localhost:3000/auth/signup
+### Healthcheck
+GET http://localhost:3000/health
+Accept: application/json
+
+### List all customers
+GET http://localhost:3000/customers
+Accept: application/json
+
+### Get customer details with accounts
+GET http://localhost:3000/customers/1
+Accept: application/json
+
+### ============================================
+### ACCOUNT OPERATIONS
+### ============================================
+
+### Create account for customer 1 (with initial deposit)
+POST http://localhost:3000/accounts
 Content-Type: application/json
 
 {
-  "name": "John Doe",
-  "email": "john.doae@example.com",
-  "password": "securePassword123a"
+  "customerId": 1,
+  "initialDeposit": 200
 }
 
-### Sign In
-# @name signIn
-POST http://localhost:3000/auth/signin
+### Create account for customer 2 (no initial deposit)
+POST http://localhost:3000/accounts
 Content-Type: application/json
 
 {
-  "email": "john.doe@example.com",
-  "password": "securePassword123"
+  "customerId": 2,
+  "initialDeposit": 0
 }
 
-### Get Me
-GET http://localhost:3000/auth/me
-Authorization: Bearer {{signIn.response.body.data.accessToken}}
+### Get account balance
+### Replace {accountId} with actual account ID from creation response
+GET http://localhost:3000/accounts/{accountId}/balance
+Accept: application/json
+
+### Get transfer history for account
+### Replace {accountId} with actual account ID
+GET http://localhost:3000/accounts/{accountId}/transfers
+Accept: application/json
+
+### ============================================
+### TRANSFER OPERATIONS
+### ============================================
+### 
+### IMPORTANT: 
+### - Replace {fromAccountId} and {toAccountId} with actual IDs from account creation
+### - Use a UNIQUE idempotency-key for each NEW transfer operation
+### - Reusing the same key will return the original transfer (idempotent behavior)
+### - Both endpoints work: /accounts/transfer (backwards-compatible) and /transfers (canonical)
+
+### Transfer between accounts (synchronous in test, async in production)
+### Replace {fromAccountId} and {toAccountId} with actual account IDs
+POST http://localhost:3000/accounts/transfer
+Content-Type: application/json
+idempotency-key: transfer-001
+
+{
+  "fromAccountId": "{fromAccountId}",
+  "toAccountId": "{toAccountId}",
+  "amount": 50
+}
+
+### Retry same transfer with same idempotency-key (should return same transfer, no double-spend)
+POST http://localhost:3000/accounts/transfer
+Content-Type: application/json
+idempotency-key: transfer-001
+
+{
+  "fromAccountId": "{fromAccountId}",
+  "toAccountId": "{toAccountId}",
+  "amount": 999
+}
+
+### New transfer with different idempotency-key
+POST http://localhost:3000/accounts/transfer
+Content-Type: application/json
+idempotency-key: transfer-002
+
+{
+  "fromAccountId": "{fromAccountId}",
+  "toAccountId": "{toAccountId}",
+  "amount": 25
+}
+
+### Canonical transfers endpoint (same behavior as /accounts/transfer)
+POST http://localhost:3000/transfers
+Content-Type: application/json
+idempotency-key: transfer-003
+
+{
+  "fromAccountId": "{fromAccountId}",
+  "toAccountId": "{toAccountId}",
+  "amount": 10
+}
+
+### ============================================
+### CUSTOMER MANAGEMENT
+### ============================================
+
+### Add internal comment to customer
+POST http://localhost:3000/customers/1/comments
+Content-Type: application/json
+
+{
+  "message": "High risk - monitor closely"
+}
+
+### Lock customer (blocks all incoming/outgoing transfers)
+POST http://localhost:3000/customers/1/locks
+Content-Type: application/json
+
+{
+  "reason": "Fraud investigation"
+}
+
+### Attempt transfer with locked customer (should fail with 409)
+POST http://localhost:3000/accounts/transfer
+Content-Type: application/json
+idempotency-key: lock-test-001
+
+{
+  "fromAccountId": "{fromAccountId}",
+  "toAccountId": "{toAccountId}",
+  "amount": 10
+}
+
+### Unlock customer
+DELETE http://localhost:3000/customers/1/locks
+Accept: application/json
+
+### ============================================
+### ERROR SCENARIOS (for testing)
+### ============================================
+
+### Transfer without idempotency-key (should fail with 400)
+POST http://localhost:3000/accounts/transfer
+Content-Type: application/json
+
+{
+  "fromAccountId": "{fromAccountId}",
+  "toAccountId": "{toAccountId}",
+  "amount": 10
+}
+
+### Transfer with same from/to account (should fail with 400)
+POST http://localhost:3000/accounts/transfer
+Content-Type: application/json
+idempotency-key: error-test-001
+
+{
+  "fromAccountId": "{accountId}",
+  "toAccountId": "{accountId}",
+  "amount": 10
+}
+
+### Transfer with non-existent account (should fail with 404)
+POST http://localhost:3000/accounts/transfer
+Content-Type: application/json
+idempotency-key: error-test-002
+
+{
+  "fromAccountId": "non-existent",
+  "toAccountId": "{toAccountId}",
+  "amount": 10
+}
+
+### Transfer with insufficient funds (should fail with 409)
+POST http://localhost:3000/accounts/transfer
+Content-Type: application/json
+idempotency-key: error-test-003
+
+{
+  "fromAccountId": "{fromAccountId}",
+  "toAccountId": "{toAccountId}",
+  "amount": 999999999
+}

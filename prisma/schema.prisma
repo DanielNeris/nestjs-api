@@ -16,11 +16,70 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id        String   @id @default(uuid())
+model Customer {
+  id        Int      @id @default(autoincrement())
   name      String
-  email     String   @unique
-  password  String
+  accounts  Account[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id                Int                @id @default(autoincrement())
+  customerId        Int
+  customer          Customer           @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  balance           Decimal            @default(0) @db.Decimal(15, 2)
+  accountNumber     String             @unique
+  fromTransactions  Transaction[]      @relation("FromTransactions")
+  toTransactions    Transaction[]      @relation("ToTransactions")
+  comments          AccountComment[]
+  locks             AccountLock[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@index([customerId])
+  @@index([accountNumber])
+}
+
+model Transaction {
+  id                Int      @id @default(autoincrement())
+  fromAccountId     Int?
+  fromAccount       Account? @relation("FromTransactions", fields: [fromAccountId], references: [id])
+  toAccountId       Int?
+  toAccount         Account? @relation("ToTransactions", fields: [toAccountId], references: [id])
+  amount            Decimal  @db.Decimal(15, 2)
+  type              String   // 'transfer', 'deposit', 'withdrawal'
+  status            String   @default("pending") // 'pending', 'completed', 'failed'
+  idempotencyKey    String?  @unique
+  description       String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([fromAccountId])
+  @@index([toAccountId])
+  @@index([idempotencyKey])
+  @@index([status])
+}
+
+model AccountComment {
+  id        Int      @id @default(autoincrement())
+  accountId Int
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  comment   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([accountId])
+}
+
+model AccountLock {
+  id        Int      @id @default(autoincrement())
+  accountId Int
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  reason    String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([accountId, isActive])
 }
