@@ -1,98 +1,180 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Banking API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A RESTful banking API built with [NestJS](https://nestjs.com/) for managing customers, accounts, and money transfers.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Features
 
-## Description
+- **Customer Management**: Create and manage customers
+- **Account Management**: Create accounts with initial deposits, check balances, and view transaction history
+- **Money Transfers**: Transfer money between accounts with idempotency support
+- **Account Locking**: Lock/unlock accounts and customers for security
+- **Comments**: Add internal comments to accounts and customers
+- **Queue Processing**: Asynchronous transfer processing using BullMQ (production mode)
+- **Database Transactions**: ACID-compliant operations using Prisma
+- **Type Safety**: Full TypeScript support with Zod validation
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Tech Stack
 
-## Project setup
+- **Framework**: NestJS
+- **Database**: PostgreSQL with Prisma ORM
+- **Queue**: BullMQ with Redis
+- **Validation**: Zod
+- **Testing**: Jest with Supertest
 
-```bash
-$ pnpm install
-```
+## Prerequisites
 
-## Compile and run the project
+- Node.js (v20 or higher)
+- pnpm
+- PostgreSQL
+- Redis (for production queue processing)
+
+## Installation
 
 ```bash
-# development
-$ pnpm run start
+# Install dependencies
+pnpm install
 
-# watch mode
-$ pnpm run start:dev
+# Generate Prisma client
+pnpm run prisma:generate
 
-# production mode
-$ pnpm run start:prod
+# Copy environment file
+cp .env.example .env
 ```
 
-## Run tests
+## Environment Variables
+
+Create a `.env` file with the following variables:
+
+```env
+DATABASE_URL="postgresql://user:password@localhost:5432/banking_db"
+REDIS_URL="redis://localhost:6379"
+PORT=3000
+NODE_ENV=development
+```
+
+## Database Setup
 
 ```bash
-# unit tests
-$ pnpm run test
+# Run migrations
+pnpm run prisma:migrate
 
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+# Seed database (optional)
+pnpm run prisma:seed
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Running the Application
 
 ```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+# Development mode (with hot reload)
+pnpm run start:dev
+
+# Production mode
+pnpm run start:prod
+
+# Debug mode
+pnpm run start:debug
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The API will be available at `http://localhost:3000`
 
-## Resources
+## API Endpoints
 
-Check out a few resources that may come in handy when working with NestJS:
+### Customers
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+- `GET /customers` - List all customers
+- `GET /customers/:id` - Get customer details with accounts
+- `POST /customers/:id/comments` - Add comment to customer
+- `POST /customers/:id/locks` - Lock customer accounts
+- `DELETE /customers/:id/locks` - Unlock customer accounts
 
-## Support
+### Accounts
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+- `POST /accounts` - Create account with initial deposit
+- `GET /accounts/:id/balance` - Get account balance
+- `GET /accounts/:id/transfers` - Get transfer history
+- `POST /accounts/:id/comments` - Add comment to account
+- `POST /accounts/:id/locks` - Lock account
+- `DELETE /accounts/:id/locks` - Unlock account
 
-## Stay in touch
+### Transfers
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+- `POST /transfers` - Create money transfer
+  - Requires `idempotency-key` header
+  - Body: `{ fromAccountId, toAccountId, amount, description? }`
+
+### Health Check
+
+- `GET /health` - Health check endpoint
+
+## Testing
+
+```bash
+# Run unit tests
+pnpm run test
+
+# Run e2e tests
+pnpm run test:e2e
+
+# Run tests with coverage
+pnpm run test:cov
+
+# Watch mode
+pnpm run test:watch
+```
+
+## Development
+
+```bash
+# Format code
+pnpm run format
+
+# Lint code
+pnpm run lint
+
+# Build for production
+pnpm run build
+```
+
+## Project Structure
+
+```
+src/
+├── modules/
+│   ├── accounts/          # Account management module
+│   ├── customers/         # Customer management module
+│   └── transfers/         # Transfer processing module
+├── common/
+│   └── infra/
+│       └── persistence/   # Shared persistence layer
+└── config/                # Configuration files
+```
+
+## Architecture
+
+The project follows a modular architecture with:
+
+- **Domain Layer**: Business logic and entities
+- **Application Layer**: Use cases and services
+- **Infrastructure Layer**: HTTP controllers, persistence, queues
+- **Repository Pattern**: Abstracted data access layer
+
+## Docker
+
+```bash
+# Start services (PostgreSQL, Redis)
+docker-compose up -d
+
+# Stop services
+docker-compose down
+```
+
+## Notes
+
+- In test mode (`NODE_ENV=test`), transfers are processed synchronously
+- In production mode, transfers are queued and processed asynchronously
+- All transfer operations require an `idempotency-key` header to prevent duplicate transactions
+- Account and customer locks prevent transfers from/to locked entities
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+UNLICENSED
